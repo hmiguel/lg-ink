@@ -28,16 +28,13 @@ If `THINQ_PAT` isn't set, `lg_ac_ink.client_factory.build_thinq_client()` falls 
 
 ## Deploying to the Raspberry Pi / Inky display
 
-If you've already set up Pimoroni's `inky` library and confirmed it works (e.g. ran one of their `examples/` scripts successfully), **reuse that same virtualenv** instead of creating a separate one — it already has `inky` and its hardware dependencies (SPI, GPIO, etc.) working, which is the fiddly part to get right.
-
 ```bash
-source ~/.virtualenvs/pimoroni/bin/activate   # or wherever your working inky venv lives
-
-pip install requests python-dotenv   # Pillow is normally already present via inky's own deps
-
 cd ~
 git clone https://github.com/hmiguel/lg-ink.git
 cd lg-ink
+python -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt -r requirements-inky.txt
 cp .env.example .env
 # edit .env with THINQ_PAT and THINQ_CLIENT_ID
 ```
@@ -45,7 +42,7 @@ cp .env.example .env
 Run it:
 
 ```bash
-python -m lg_ac_ink
+.venv/bin/python -m lg_ac_ink
 ```
 
 This fetches current + previous month costs for all AC devices, writes `data/latest_summary.json`, renders the display image, and pushes it to the panel via `inky.auto()`.
@@ -55,8 +52,10 @@ This fetches current + previous month costs for all AC devices, writes `data/lat
 Run it on a schedule with cron, e.g. daily at 7am:
 
 ```
-0 7 * * * cd ~/lg-ink && /path/to/pimoroni/venv/bin/python -m lg_ac_ink >> ~/lg-ink/cron.log 2>&1
+0 7 * * * cd ~/lg-ink && ~/lg-ink/.venv/bin/python -m lg_ac_ink >> ~/lg-ink/cron.log 2>&1
 ```
+
+Edit with `crontab -e`, then confirm with `crontab -l`. Cron runs with a minimal environment, so use absolute paths for the venv's `python` binary.
 
 ## Project layout
 
