@@ -3,10 +3,12 @@ import os
 from dotenv import load_dotenv
 
 from lg_ac_ink.i18n import Language
+from lg_ac_ink.palette import DisplayMode
 
 load_dotenv()
 
 ACTIVE_LANGUAGE = Language.PT
+DISPLAY_MODE = DisplayMode.MONOCHROME
 
 THINQ_BASE_URL = os.environ.get("THINQ_BASE_URL", "https://api-eic.lgthinq.com")
 THINQ_PAT = os.environ.get("THINQ_PAT")

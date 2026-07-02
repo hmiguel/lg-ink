@@ -2,10 +2,11 @@ import json
 from datetime import date
 from pathlib import Path
 
-from lg_ac_ink.config import ACTIVE_LANGUAGE
+from lg_ac_ink.config import ACTIVE_LANGUAGE, DISPLAY_MODE
 from lg_ac_ink.cost import build_monthly_cost_summary
 from lg_ac_ink.i18n import Language
 from lg_ac_ink.inky_display import push_to_display
+from lg_ac_ink.palette import DisplayMode
 from lg_ac_ink.renderer import render
 from lg_ac_ink.serialization import summary_from_dict, summary_to_dict
 from lg_ac_ink.thinq_client import ThinQClient
@@ -27,9 +28,10 @@ def generate_image(
     input_path: Path = SUMMARY_JSON_PATH,
     size: tuple[int, int] = DEFAULT_SIZE,
     language: Language = ACTIVE_LANGUAGE,
+    mode: DisplayMode = DISPLAY_MODE,
 ):
     summary = summary_from_dict(json.loads(input_path.read_text()))
-    return render(summary, size, language=language)
+    return render(summary, size, language=language, mode=mode)
 
 
 def run(client: ThinQClient) -> None:

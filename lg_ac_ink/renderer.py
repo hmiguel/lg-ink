@@ -4,6 +4,7 @@ from PIL import Image, ImageDraw, ImageFont
 
 from lg_ac_ink.i18n import Language, month_name, translate
 from lg_ac_ink.models import MonthlyCostSummary
+from lg_ac_ink.palette import CARD_ACCENT_COLORS, DisplayMode
 
 BACKGROUND = "white"
 FOREGROUND = "black"
@@ -42,7 +43,10 @@ def _fit_total_font(
 
 
 def render(
-    summary: MonthlyCostSummary, size: tuple[int, int], language: Language = Language.EN
+    summary: MonthlyCostSummary,
+    size: tuple[int, int],
+    language: Language = Language.EN,
+    mode: DisplayMode = DisplayMode.MONOCHROME,
 ) -> Image.Image:
     image = Image.new("RGB", size, BACKGROUND)
     draw = ImageDraw.Draw(image)
@@ -100,12 +104,16 @@ def render(
     card_width = (size[0] - margin * 2 - gap * (card_count - 1)) // card_count
 
     x = margin
-    for c in summary.costs:
+    for i, c in enumerate(summary.costs):
+        if mode is DisplayMode.COLOR:
+            outline_color = CARD_ACCENT_COLORS[i % len(CARD_ACCENT_COLORS)]
+        else:
+            outline_color = FOREGROUND
         draw.rounded_rectangle(
             [x, card_y, x + card_width, card_y + card_height],
             radius=18,
-            outline=FOREGROUND,
-            width=3,
+            outline=outline_color,
+            width=4,
         )
         name_text = c.device.name
         name_width = draw.textlength(name_text, font=font_card_name)
