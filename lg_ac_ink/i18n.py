@@ -26,7 +26,7 @@ _STRINGS: dict[Language, dict[str, str]] = {
     },
     Language.PT: {
         "title": "Ar Condicionado",
-        "total": "Total do mês",
+        "total": "total do mês",
         "last_month": "Mês passado",
         "updated": "Atualizado",
     },

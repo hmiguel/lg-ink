@@ -107,9 +107,32 @@ def render(
             outline=FOREGROUND,
             width=3,
         )
-        draw.text((x + 16, card_y + 14), c.device.name, fill=FOREGROUND, font=font_card_name)
-        draw.text((x + 16, card_y + 58), f"{c.cost:.2f} €", fill=FOREGROUND, font=font_card_cost)
-        draw.text((x + 16, card_y + 128), f"{c.kwh:.1f} kWh", fill=FOREGROUND, font=font_card_kwh)
+        name_text = c.device.name
+        name_width = draw.textlength(name_text, font=font_card_name)
+        draw.text(
+            (x + (card_width - name_width) / 2, card_y + 14),
+            name_text,
+            fill=FOREGROUND,
+            font=font_card_name,
+        )
+
+        cost_text = f"{c.cost:.2f} €"
+        cost_width = draw.textlength(cost_text, font=font_card_cost)
+        draw.text(
+            (x + (card_width - cost_width) / 2, card_y + 58),
+            cost_text,
+            fill=FOREGROUND,
+            font=font_card_cost,
+        )
+
+        kwh_text = f"{c.kwh:.1f} kWh"
+        kwh_width = draw.textlength(kwh_text, font=font_card_kwh)
+        draw.text(
+            (x + (card_width - kwh_width) / 2, card_y + 128),
+            kwh_text,
+            fill=FOREGROUND,
+            font=font_card_kwh,
+        )
         x += card_width + gap
 
     last_month_label = (
