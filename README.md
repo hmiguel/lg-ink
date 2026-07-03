@@ -57,6 +57,33 @@ Run it on a schedule with cron, e.g. daily at 7am:
 
 Edit with `crontab -e`, then confirm with `crontab -l`. Cron runs with a minimal environment, so use absolute paths for the venv's `python` binary.
 
+### Buttons (Inky Impression)
+
+The Inky Impression's 4 side buttons (A/B/C/D, BCM GPIO pins 5/6/16/24) are wired up in `scripts/buttons.py`:
+
+- **A** — refresh now (re-fetch + re-render + push, same as a manual run)
+- **B** — shut down the Pi
+- **C/D** — unassigned
+
+It's a long-running listener, so it needs `systemd` rather than `cron`:
+
+```bash
+pip install -r requirements-inky.txt   # pulls in gpiozero
+sudo cp scripts/lg-ink-buttons.service /etc/systemd/system/
+sudo systemctl daemon-reload
+sudo systemctl enable --now lg-ink-buttons
+```
+
+Button B calls `sudo shutdown -h now`, so the `inky` user needs passwordless sudo for that one command. Add via `sudo visudo`:
+
+```
+inky ALL=(ALL) NOPASSWD: /sbin/shutdown
+```
+
+(Run `which shutdown` first to confirm the exact path on your system.)
+
+Check it's running with `sudo systemctl status lg-ink-buttons` or watch presses live with `journalctl -u lg-ink-buttons -f`.
+
 ## Project layout
 
 - `lg_ac_ink/thinq_client.py` — `ThinQClient` interface + `MockThinQClient`
@@ -67,3 +94,4 @@ Edit with `crontab -e`, then confirm with `crontab -l`. Cron runs with a minimal
 - `lg_ac_ink/pipeline.py` — wires retrieval → JSON cache → render → display together
 - `lg_ac_ink/i18n.py` — EN/PT translations (set active language in `lg_ac_ink/config.py`)
 - `scripts/debug_thinq.py` — standalone script to sanity-check the real API connection
+- `scripts/buttons.py` — Inky Impression button listener (refresh / shutdown), run via systemd

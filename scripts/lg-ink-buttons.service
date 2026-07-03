@@ -1,0 +1,13 @@
+[Unit]
+Description=lg-ink Inky Impression button listener
+After=network-online.target
+
+[Service]
+Type=simple
+User=inky
+WorkingDirectory=/home/inky/lg-ink
+ExecStart=/home/inky/lg-ink/.venv/bin/python -m scripts.buttons
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target
