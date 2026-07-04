@@ -28,6 +28,8 @@ If `THINQ_PAT` isn't set, `lg_ac_ink.client_factory.build_thinq_client()` falls 
 
 ## Deploying to the Raspberry Pi / Inky display
 
+Developed and tested on a **Raspberry Pi Zero 2 W** running Raspberry Pi OS (Bookworm) with a Pimoroni **Inky Impression**. Other Pi models and Inky displays will likely work too (`inky.auto()` detects the panel automatically), but the button GPIO pins and `lgpio` build steps below assume this hardware.
+
 ```bash
 cd ~
 git clone https://github.com/hmiguel/lg-ink.git
@@ -66,6 +68,15 @@ The Inky Impression's 4 side buttons (A/B/C/D, BCM GPIO pins 5/6/16/24) are wire
 - **C/D** — unassigned
 
 It's a long-running listener, so it needs `systemd` rather than `cron`:
+
+`lgpio` builds a C extension, so install its build dependencies first:
+
+```bash
+sudo apt update
+sudo apt install -y swig python3-dev liblgpio-dev
+```
+
+Then:
 
 ```bash
 pip install -r requirements-inky.txt   # pulls in gpiozero + lgpio
