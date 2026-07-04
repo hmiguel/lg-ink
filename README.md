@@ -68,11 +68,13 @@ The Inky Impression's 4 side buttons (A/B/C/D, BCM GPIO pins 5/6/16/24) are wire
 It's a long-running listener, so it needs `systemd` rather than `cron`:
 
 ```bash
-pip install -r requirements-inky.txt   # pulls in gpiozero
+pip install -r requirements-inky.txt   # pulls in gpiozero + lgpio
 sudo cp scripts/lg-ink-buttons.service /etc/systemd/system/
 sudo systemctl daemon-reload
 sudo systemctl enable --now lg-ink-buttons
 ```
+
+`lgpio` matters on Raspberry Pi OS Bookworm — without it, gpiozero falls back to its legacy sysfs (`/sys/class/gpio`) driver, which is broken on Bookworm's kernel and fails with `OSError: [Errno 22] Invalid argument`.
 
 Button B calls `sudo shutdown -h now`, so the `inky` user needs passwordless sudo for that one command. Add via `sudo visudo`:
 
